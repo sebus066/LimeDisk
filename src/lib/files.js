@@ -42,6 +42,9 @@ const isPackage = (name) => PACKAGE_EXT.has(extOf(name));
 // Même principe pour OneDrive ; NTFS range les très petits fichiers sans bloc, d'où le seuil.
 const isDataless = (st, platform = process.platform) => st.blocks === 0 && ((platform === 'darwin' && st.size > 0) || (platform === 'win32' && st.size > 4096));
 
+/** Place occupée. NTFS annonce zéro bloc pour les très petits fichiers, qui existent pourtant. */
+const diskSize = (st, platform = process.platform) => st.blocks * 512 || (platform === 'win32' && st.size <= 4096 ? st.size : 0);
+
 // Sous Windows, l'identifiant d'un fichier dépasse la précision d'un nombre : il faut un BigInt.
 const fileId = (p, st) => { const s = WIN ? fs.lstatSync(p, { bigint: true }) : st; return s.dev + ':' + s.ino; };
 
@@ -66,4 +69,4 @@ const REASONS = {
 };
 const reason = (e) => REASONS[e?.code] || (/trash|recycle|abort/i.test(e?.message || '') && 'Ce disque n’a pas de corbeille, ou l’accès est refusé') || e?.message || String(e);
 
-module.exports = { WIN, protectedDirs, norm, SKIP_NAMES, SKIP_EXT, fileId, extOf, kindOf, isPackage, isDataless, isInside, throttle, readDir, reason };
+module.exports = { diskSize, WIN, protectedDirs, norm, SKIP_NAMES, SKIP_EXT, fileId, extOf, kindOf, isPackage, isDataless, isInside, throttle, readDir, reason };

@@ -188,3 +188,10 @@ test('Windows : copie par blocs, fidèle et annulable', second, async (t) => {
   const y = new Transfer({ sources: [src], dest: d }, {}); y.byBlocks = true; y.tick = () => y.cancel(); // annulée dès le premier bloc
   assert.ok((await y.run()).cancelled); assert.deepEqual(fs.readdirSync(d), []);
 });
+
+test('place occupée : petits fichiers NTFS et fichiers en ligne', () => {
+  const { diskSize } = require('../src/lib/files');
+  assert.equal(diskSize({ blocks: 0, size: 300 }, 'win32'), 300);
+  assert.equal(diskSize({ blocks: 0, size: 5e6 }, 'win32'), 0);
+  assert.equal(diskSize({ blocks: 8, size: 300 }, 'darwin'), 4096);
+});

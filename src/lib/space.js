@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { fileId, kindOf, isPackage, throttle, readDir } = require('./files');
+const { diskSize, fileId, kindOf, isPackage, throttle, readDir } = require('./files');
 
 const ORDER = ['image', 'video', 'audio', 'document', 'archive', 'app', 'other'];
 const FILE_NODE_MIN = 1e6;
@@ -43,7 +43,7 @@ class SpaceTree {
         let st;
         try { st = fs.lstatSync(p); } catch { this.stats.denied++; continue; }
         if (st.nlink > 1) { let id; try { id = fileId(p, st); } catch { continue; } if (this.links.has(id)) continue; this.links.add(id); }
-        const size = st.blocks * 512;
+        const size = diskSize(st);
         const k = ORDER.indexOf(kindOf(e.name));
         this.stats.files++; this.stats.bytes += size; this.stats.current = p; this.tick();
         node.size += size; node.count++; node.kinds[k] += size;

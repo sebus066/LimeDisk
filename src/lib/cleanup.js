@@ -1,12 +1,12 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { readDir, extOf, WIN } = require('./files');
+const { diskSize, readDir, extOf, WIN } = require('./files');
 
 function sizeOf(p) {
   let st;
   try { st = fs.lstatSync(p); } catch { return 0; }
-  if (!st.isDirectory()) return st.blocks * 512;
+  if (!st.isDirectory()) return diskSize(st);
   let n = 0;
   for (const e of readDir(p)) n += sizeOf(path.join(p, e.name));
   return n;
