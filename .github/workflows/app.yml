@@ -1,0 +1,107 @@
+name: LimeDisk
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Tests, avec un second volume APFS
+        run: |
+          hdiutil create -quiet -size 400m -fs APFS -volname LimeDiskTest "$RUNNER_TEMP/test.dmg"
+          hdiutil attach -quiet "$RUNNER_TEMP/test.dmg"
+          LIMEDISK_TEST_VOLUME=/Volumes/LimeDiskTest npm test
+          hdiutil detach -quiet /Volumes/LimeDiskTest
+      - run: npm run package -- mac
+      - name: Essai de l'app installée depuis le .dmg
+        run: |
+          hdiutil attach -quiet -mountpoint /tmp/lime dist/*_mac_arm64.dmg
+          cp -R /tmp/lime/LimeDisk.app /Applications/
+          hdiutil detach -quiet /tmp/lime
+          node scripts/smoke.js /Applications/LimeDisk.app/Contents/MacOS/LimeDisk captures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures-mac, path: captures, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: app-mac, path: 'dist/LimeDisk_*', compression-level: 0 }
+
+  windows-fabrication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && sudo apt-get update -qq && sudo apt-get install -y -qq nsis zip
+      - run: npm run package -- windows
+      - uses: actions/upload-artifact@v4
+        with: { name: app-windows, path: 'dist/LimeDisk_*', compression-level: 0 }
+
+  windows-tests:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Tests, avec un second volume NTFS
+        run: |
+          $vhd = "$env:RUNNER_TEMP\test.vhdx"
+          "create vdisk file=`"$vhd`" maximum=500 type=expandable`nselect vdisk file=`"$vhd`"`nattach vdisk`ncreate partition primary`nformat fs=ntfs quick label=LimeTest`nassign letter=T" | Set-Content "$env:RUNNER_TEMP\d.txt"
+          diskpart /s "$env:RUNNER_TEMP\d.txt"
+          if (!(Test-Path T:\)) { throw 'Volume T: absent' }
+          $env:LIMEDISK_TEST_VOLUME = 'T:\'
+          npm test
+
+  windows-essai:
+    needs: windows-fabrication
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: app-windows, path: app }
+      - name: Installation, essai, désinstallation
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\LimeDisk"
+          $p = Start-Process (Get-Item app\*-setup.exe) /S -Wait -PassThru
+          if ($p.ExitCode -or !(Test-Path "$dir\LimeDisk.exe")) { throw 'Installation échouée' }
+          node scripts/smoke.js "$dir\LimeDisk.exe" captures
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Process "$dir\Desinstaller.exe" /S -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path $dir); $i++) { Start-Sleep 1 }
+          if (Test-Path $dir) { throw 'Désinstallation incomplète' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures-windows, path: captures, if-no-files-found: ignore }
+
+  publication:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mac, windows-tests, windows-essai]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'app-*', path: sortie, merge-multiple: true }
+      - name: Publication
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp docs/Notice-LimeDisk.pdf sortie/
+          cd sortie && sha256sum * > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" * --verify-tag --title "LimeDisk ${GITHUB_REF_NAME#v}" --notes-file ../docs/source/version.md

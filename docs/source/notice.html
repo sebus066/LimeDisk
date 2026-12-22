@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Notice de LimeDisk 1.2</title><meta name="author" content="sebus066">
+<style>
+@font-face{font-family:Titre;src:url(polices/gelasio-latin-500-normal.woff2)}
+@font-face{font-family:Texte;font-weight:100 900;src:url(polices/inter-latin-wght-normal.woff2)}
+@page{size:210mm 297mm;margin:0}
+:root{--cuivre:#a3481f;--encre:#3a1406;--texte:#262120;--gris:#655e5a;--filet:#e0d8d2;--fond:#f7f3ef}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:11pt/1.52 Texte,sans-serif;color:var(--texte);background:#fff}
+section{width:210mm;height:297mm;padding:24mm 22mm 25mm;position:relative;overflow:hidden;break-after:page}
+section:last-of-type{break-after:auto}
+h1,h2{font-family:Titre,serif;font-weight:500}
+h2{font-size:25pt;line-height:1.15;letter-spacing:-.3pt;color:var(--encre);margin-bottom:3.5mm}
+h3{font-size:12.5pt;line-height:1.3;margin:7mm 0 2mm;color:var(--cuivre)}
+p+p{margin-top:2.2mm}
+.chapo{font-size:12pt;line-height:1.5;color:var(--gris);margin-bottom:6mm;max-width:150mm}
+a{color:var(--cuivre);text-decoration:none}
+b{font-weight:600}
+code{font:9.2pt Menlo,monospace;background:var(--fond);padding:.4mm 1.3mm;border-radius:1mm}
+pre{font:9.2pt/1.6 Menlo,monospace;background:var(--encre);color:#ffe9d6;padding:3mm 4.5mm;border-radius:2mm;margin:2mm 0}
+ol,ul{padding-left:5.5mm}li{margin:1.3mm 0;padding-left:1mm}li::marker{color:var(--cuivre);font-weight:600}
+footer{position:absolute;left:22mm;right:22mm;bottom:11mm;display:flex;justify-content:space-between;font-size:8.5pt;color:var(--gris)}
+figure{margin:5mm 0}
+figure img{display:block;width:100%;border-radius:2.4mm;box-shadow:0 0 0 .25mm #d8cec7}
+figcaption{font-size:8.8pt;color:var(--gris);margin-top:2mm}
+.moyen{width:150mm}
+.cadre{overflow:hidden;border-radius:2.4mm;box-shadow:0 0 0 .25mm #d8cec7}
+.cadre img{border-radius:0;box-shadow:none;max-width:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
+.duo figure{margin:3mm 0}
+table{width:100%;border-collapse:collapse;font-size:9.6pt;line-height:1.42;margin:3mm 0}
+th{text-align:left;font-weight:600;color:var(--cuivre);padding:0 4mm 1.8mm 0;border-bottom:.5mm solid var(--cuivre)}
+td{vertical-align:top;padding:2.2mm 4mm 2.2mm 0;border-bottom:.2mm solid var(--filet)}
+th:last-child,td:last-child{padding-right:0}
+.note{background:var(--fond);border-radius:2.4mm;padding:4mm 5mm;margin:5mm 0}
+.danger{background:#fbe6db;color:#5a1d08}
+.note b:first-child{display:block;margin-bottom:.6mm}
+/* Couverture */
+.couv{background:linear-gradient(155deg,#b55a2e,#8a3c1b 45%,#451808);color:#ffe9d6;padding:30mm 24mm}
+.couv .rosace{position:absolute;width:250mm;height:250mm;left:45mm;top:-38mm;color:var(--encre);opacity:.36}
+.couv h1{font-size:62pt;line-height:1;letter-spacing:-1.5pt;position:absolute;left:24mm;top:176mm}
+.couv .sous{position:absolute;left:24mm;top:205mm;font-size:16pt;line-height:1.4;width:130mm}
+.couv .bas{position:absolute;left:24mm;right:24mm;bottom:24mm;display:flex;justify-content:space-between;font-size:10.5pt}
+/* Sommaire */
+.som{list-style:none;padding:0;margin:2mm 0 9mm}
+.som li{margin:0;padding:0;border-bottom:.2mm solid var(--filet)}
+.som a{display:flex;justify-content:space-between;padding:2.3mm 0;color:var(--texte);font-size:11pt}
+.som a span{color:var(--cuivre);font-variant-numeric:tabular-nums}
+</style></head><body>
+<section class="couv"><svg class="rosace" data-trait=".35"></svg>
+<h1>LimeDisk</h1><p class="sous">Notice d'utilisation<br>Trouver les doublons, nettoyer et transférer, sur Mac et Windows</p>
+<div class="bas"><span>Version 1.2</span><span>Décembre 2026</span></div></section>
+<section><h2>Sommaire</h2><ul class="som" id="som"></ul>
+<h3>L'essentiel</h3>
+<ol><li><b>Analyser</b> : choisir une section dans la plaque de cuivre, puis le bouton crème en bas.</li><li><b>Vérifier</b> : tout ce qui est coché est montré avant d'agir.</li><li><b>Confirmer</b> : les fichiers vont à la corbeille, d'où ils peuvent revenir.</li></ol>
+<div class="note danger"><b>Vider la corbeille est définitif</b>L'espace n'est libéré qu'à ce moment-là. C'est la seule action de LimeDisk sans retour possible.</div>
+</section>
+<section data-titre="Installer sur Mac"><h2>Installer sur Mac</h2>
+<p class="chapo">Les fichiers sont sur la page <a href="https://github.com/sebus066/logiciel-mac-nettoyage-disque-et-doublons/releases">Releases</a> du dépôt GitHub. Si le dépôt est privé, il faut y être invité et connecté.</p>
+<p>Il faut macOS 13 ou plus récent.</p>
+<ol><li>Télécharger <code>LimeDisk_1.2.0_mac_arm64.dmg</code> pour un Mac à puce Apple (M1 et suivants), ou <code>LimeDisk_1.2.0_mac_x64.dmg</code> pour un Mac Intel.</li><li>Ouvrir le fichier et glisser LimeDisk dans Applications.</li><li>Ouvrir LimeDisk. Si macOS bloque : Réglages Système, « Confidentialité et sécurité », puis « Ouvrir quand même ».</li></ol>
+<p>Le blocage vient de ce que l'app n'est pas validée par Apple. Il n'apparaît qu'à la première ouverture de chaque version.</p>
+<h3>Donner l'accès complet au disque</h3>
+<p>Sans lui, macOS cache certains dossiers et l'analyse est incomplète.</p>
+<ol><li>Ouvrir Réglages Système, « Confidentialité et sécurité », « Accès complet au disque ».</li><li>Activer LimeDisk. S'il n'est pas dans la liste, l'ajouter avec le bouton +.</li><li>Quitter LimeDisk, puis le rouvrir.</li></ol>
+<p>À la première demande de vider la corbeille, macOS demande aussi l'autorisation de contrôler le Finder.</p>
+</section>
+<section data-titre="Installer sur Windows"><h2>Installer sur Windows</h2>
+<p class="chapo">Pour Windows 10 et 11, en 64 bits. Aucun mot de passe d'administrateur n'est demandé.</p>
+<ol><li>Télécharger <code>LimeDisk_1.2.0_x64-setup.exe</code> et l'ouvrir.</li><li>Si un écran bleu « Windows a protégé votre ordinateur » s'affiche : « Informations complémentaires », puis « Exécuter quand même ».</li><li>LimeDisk s'installe pour l'utilisateur en cours et ajoute un raccourci au bureau et au menu Démarrer.</li></ol>
+<p>L'écran bleu apparaît parce que l'app n'est pas signée auprès de Microsoft.</p>
+<h3>Sans installation</h3>
+<p>Décompresser <code>LimeDisk_1.2.0_windows_x64.zip</code> et ouvrir <code>LimeDisk.exe</code> dans le dossier.</p>
+<h3>Désinstaller</h3>
+<p>Paramètres, Applications, LimeDisk, puis Désinstaller. Les fichiers personnels ne sont pas touchés.</p>
+<div class="note "><b>Vérifier un fichier téléchargé</b>La page Releases contient <code>SHA256SUMS.txt</code>, la liste des empreintes. Pour calculer celle d'un fichier : <code>shasum -a 256 fichier</code> sur Mac, <code>Get-FileHash fichier</code> dans PowerShell.</div>
+</section>
+<section data-titre="Découvrir la fenêtre"><h2>Découvrir la fenêtre</h2>
+<p class="chapo">À gauche, la plaque de cuivre : les cinq sections, leur état et l'action en cours. À droite, le détail.</p>
+<figure class=""><img src="../captures/disques.png" alt=""><figcaption>L'accueil. Une barre rouge signale un disque presque plein.</figcaption></figure>
+<ul><li><b>La rosace</b> se trace à mesure que le travail avance. Son centre affiche le pourcentage ou la taille choisie.</li><li><b>Le bouton crème</b> lance l'action principale de la section.</li><li><b>Tout analyser</b> cherche les doublons du dossier personnel et ce qui peut être nettoyé, en une fois. Rien n'est supprimé.</li></ul>
+<p>On peut changer de section pendant une analyse : elle continue. Les raccourcis Cmd (Mac) ou Ctrl (Windows) avec 1 à 5 passent d'une section à l'autre.</p>
+</section>
+<section data-titre="Supprimer les doublons"><h2>Supprimer les doublons</h2>
+<p class="chapo">Deux fichiers sont des doublons si leur contenu est identique, octet pour octet. Le nom ne compte pas.</p>
+<figure class="moyen"><img src="../captures/doublons.png" alt=""><figcaption>Les groupes à gauche, les exemplaires du fichier choisi à droite.</figcaption></figure>
+<ol><li>Choisir les dossiers ou les disques, puis « Chercher les doublons ».</li><li>Parcourir les groupes. Un exemplaire barré ira à la corbeille, celui marqué « Gardé » reste.</li><li>Pour changer d'exemplaire, cocher ou décocher les ronds, ou utiliser « Choisir pour moi » : garder le plus récent, le plus ancien, le moins enfoui, ou ceux d'un dossier précis.</li><li>« Mettre à la corbeille », puis confirmer.</li></ol>
+<div class="note "><b>Il reste toujours un exemplaire</b>LimeDisk refuse de cocher tout un groupe. Juste avant de supprimer, il contrôle encore que l'exemplaire gardé existe.</div>
+</section>
+<section data-titre="Nettoyer"><h2>Nettoyer</h2>
+<p class="chapo">LimeDisk ne regarde que des emplacements connus. Seul ce qui se recrée sans perte est coché d'avance.</p>
+<figure class="moyen"><img src="../captures/nettoyage.png" alt=""><figcaption>Un clic sur une ligne montre son contenu, élément par élément.</figcaption></figure>
+<table><tr><th>Catégorie</th><th>Sur Mac</th><th>Sur Windows</th></tr><tr><td><b>Caches</b></td><td>Applications</td><td>Navigateurs et applications courantes</td></tr><tr><td><b>Journaux</b></td><td>Journaux et rapports de plantage</td><td>Fichiers temporaires de plus de deux jours, rapports de plantage</td></tr><tr><td><b>Développement</b></td><td>Xcode, npm, Homebrew, pip</td><td>npm, pip, Yarn, NuGet, Gradle, Cargo</td></tr><tr><td><b>À vérifier</b></td><td>Installeurs, téléchargements de plus de six mois, sauvegardes d'iPhone</td><td>Les mêmes</td></tr></table>
+<p>Fermer les applications avant de nettoyer leurs caches. La catégorie « À vérifier » n'est jamais cochée d'avance.</p>
+</section>
+<section data-titre="Voir ce qui prend de la place"><h2>Voir ce qui prend de la place</h2>
+<p class="chapo">Chaque bloc est un dossier ou un fichier. Plus il est grand, plus il occupe d'espace.</p>
+<figure class=""><img src="../captures/espace.png" alt=""><figcaption>La carte, puis les plus gros fichiers en dessous.</figcaption></figure>
+<ul><li>Un clic sur un dossier l'ouvre. Le chemin au-dessus de la carte permet de remonter.</li><li>La couleur indique le type : images, vidéos, audio, documents, archives.</li><li>La liste des plus gros fichiers permet d'en cocher et de les mettre à la corbeille.</li><li>« Actualiser » apparaît quand des fichiers ont changé depuis l'analyse.</li></ul>
+</section>
+<section data-titre="Transférer vers un autre disque"><h2>Transférer vers un autre disque</h2>
+<p class="chapo">Copier garde les originaux. Déplacer les met à la corbeille une fois la copie vérifiée.</p>
+<figure class="moyen"><img src="../captures/transfert.png" alt=""><figcaption>À gauche ce qui part, à droite la destination.</figcaption></figure>
+<ol><li>Choisir « Copier » ou « Déplacer ».</li><li>Déposer des fichiers ou des dossiers à gauche, ou « Choisir… ».</li><li>Choisir le disque à droite, ou « Dossier… » pour un endroit précis.</li><li>Lancer. « Pause » suspend, « Annuler » arrête sans laisser de fichier à moitié copié.</li></ol>
+<p>Chaque copie est relue et comparée à l'original. Si un nom existe déjà à l'arrivée, LimeDisk garde les deux ; on peut aussi choisir d'ignorer ou de remplacer.</p>
+<div class="note "><b>Débrancher un disque</b>Attendre la fin du transfert, puis éjecter le disque depuis le Finder ou l'Explorateur.</div>
+</section>
+<section data-titre="Protections et données"><h2>Protections et données</h2>
+<ul><li><b>Aucune connexion.</b> LimeDisk n'envoie rien et ne télécharge rien.</li><li><b>Dossiers du système exclus</b> de la recherche de doublons : la Bibliothèque, les applications et les photothèques sur Mac ; Windows, Program Files, AppData et les jeux installés sur Windows.</li><li><b>Fichiers en ligne ignorés</b> par la recherche : ceux d'iCloud ou de OneDrive qui ne sont pas sur l'ordinateur.</li></ul>
+<h3>En cas de problème</h3>
+<table><tr><th>Ce qui se passe</th><th>Quoi faire</th></tr><tr><td>Des fichiers sont ignorés pendant l'analyse</td><td>Sur Mac, donner l'accès complet au disque. Sinon, le dossier appartient à un autre compte.</td></tr><tr><td>L'espace libre ne change pas</td><td>Vider la corbeille. Sur Mac, deux copies faites avec le Finder partagent parfois déjà la même place.</td></tr><tr><td>« Ce disque n'a pas de corbeille »</td><td>C'est le cas de certaines clés USB et des disques réseau. LimeDisk ne supprime pas : le faire depuis le Finder ou l'Explorateur.</td></tr><tr><td>« Un fichier est utilisé »</td><td>Fermer l'application qui l'utilise, puis recommencer.</td></tr><tr><td>L'espace libre est insuffisant</td><td>LimeDisk refuse de commencer un transfert qui ne tiendrait pas. Choisir un autre disque ou moins de fichiers.</td></tr></table>
+<p>Un autre souci peut être signalé sur la page <a href="https://github.com/sebus066/logiciel-mac-nettoyage-disque-et-doublons/issues">Issues</a> du dépôt.</p>
+</section>
+<script src="rosace.js"></script>
+<script>
+// Typographie française : espaces insécables et apostrophes courbes, sauf dans les commandes.
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('code,pre,script,style'))continue;
+n.data=n.data.replace(/« /g,'«\u00a0').replace(/ ([»:;?!])/g,'\u00a0$1').replace(/'/g,'’').replace(/(\d) (Go|Mo|Ko|To)/g,'$1\u00a0$2')}}
+// Numéros de page, pieds de page, sommaire et renvois.
+const pages=[...document.querySelectorAll('section')],som=document.getElementById('som');
+pages.forEach((s,i)=>{const t=s.dataset.titre;if(i){const f=document.createElement('footer');f.innerHTML='<span>Notice de LimeDisk 1.2</span><span>'+(i+1)+'</span>';s.append(f)}
+ if(t){s.id='p'+(i+1);const l=document.createElement('li');l.innerHTML='<a href="#p'+(i+1)+'">'+t+'<span>'+(i+1)+'</span></a>';som.append(l);
+ document.querySelectorAll('[data-page="'+t+'"]').forEach(e=>e.innerHTML='<a href="#p'+(i+1)+'">'+(i+1)+'</a>')}});
+// Une page trop pleine doit se voir à la fabrication.
+window.debordements=pages.slice(1).map((s,i)=>{const f=s.querySelector('footer').getBoundingClientRect().top;const bas=Math.max(...[...s.children].filter(e=>e.tagName!=='FOOTER').map(e=>e.getBoundingClientRect().bottom));return [i+2,Math.round((f-bas)/3.78)]});
+</script></body></html>

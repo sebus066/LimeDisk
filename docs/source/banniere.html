@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Bannière</title>
+<style>
+@font-face{font-family:Titre;src:url(polices/gelasio-latin-500-normal.woff2)}
+@font-face{font-family:Texte;font-weight:100 900;src:url(polices/inter-latin-wght-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:440px;overflow:hidden;position:relative;color:#ffe9d6;font-family:Texte,sans-serif;background:linear-gradient(120deg,#b55a2e,#8a3c1b 48%,#4a1b0a)}
+.rosace{position:absolute;width:900px;height:900px;left:-240px;top:-230px;color:#3a1406;opacity:.34}
+.texte{position:absolute;left:76px;top:0;height:100%;width:560px;display:flex;flex-direction:column;justify-content:center}
+h1{font:500 84px/1 Titre,serif;letter-spacing:-1.5px}
+p{font-size:25px;line-height:1.4;margin-top:22px}
+small{font-size:18px;margin-top:26px;opacity:.85}
+img{position:absolute;left:690px;top:58px;width:680px;border-radius:14px;box-shadow:0 30px 70px #1e0802b0,0 0 0 1px #ffe9d633}
+</style>
+<svg class="rosace" data-trait=".32"></svg>
+<div class="texte"><h1>LimeDisk</h1><p>Trouve les doublons, nettoie et transfère d’un disque à l’autre en vérifiant chaque copie.</p><small>Mac et Windows</small></div>
+<img src="../captures/doublons.png" alt=""><script src="rosace.js"></script></html>

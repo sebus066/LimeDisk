@@ -1,0 +1,18 @@
+{
+  "name": "limedisk",
+  "productName": "LimeDisk",
+  "version": "1.2.0",
+  "description": "Recherche de doublons, nettoyage de disque et transfert vérifié pour Mac et Windows",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "package": "node scripts/package.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2",
+    "playwright-core": "^1.66.1"
+  }
+}
