@@ -17,6 +17,8 @@ const box = (t) => { const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdi
 const put = (d, rel, data) => { const p = path.join(d, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, data); return p; };
 const read = (p) => fs.readFileSync(p, 'utf8');
 const bin = (d) => async (p) => { fs.mkdirSync(path.join(d, 'BIN'), { recursive: true }); fs.renameSync(p, path.join(d, 'BIN', crypto.randomUUID())); };
+const LATER = Date.now() + 200 * 864e5; // la date d'arrivée d'un fichier ne se falsifie pas : on avance l'horloge
+const names = (d) => fs.readdirSync(d).filter((n) => !n.startsWith('._')).sort(); // sans les attributs que macOS ajoute sur ExFAT
 const leftovers = (d) => fs.readdirSync(d, { recursive: true }).filter((f) => f.includes('.partial'));
 
 test('doublons : contenu identique seulement, même si taille et extrémités coïncident', (t) => {
@@ -69,9 +71,9 @@ test('espace : totaux cohérents et retrait', (t) => {
 
 test('nettoyage : seulement les emplacements prévus', (t) => {
   const d = box(t);
-  const mac = (x) => scanCleanup(x, () => {}, Date.now(), 'darwin');
+  const mac = (x) => scanCleanup(x, () => {}, LATER, 'darwin');
   put(d, 'Library/Caches/com.spotify.client/x', 'xx'); put(d, 'Library/Caches/com.apple.Safari/x', 'xx'); put(d, 'Library/Caches/pip/x', 'xx');
-  put(d, 'Downloads/App.dmg', 'xx'); put(d, 'Downloads/recent.txt', 'xx');
+  put(d, 'Downloads/App.dmg', 'xx'); fs.utimesSync(put(d, 'Downloads/recent.txt', 'xx'), LATER / 1000, LATER / 1000);
   const old = put(d, 'Downloads/vieux.txt', 'xx'); fs.utimesSync(old, 1e9, 1e9);
   const c = Object.fromEntries(mac(d).map((x) => [x.id, x.items.map((i) => i.name)]));
   assert.deepEqual(c.caches, ['com.spotify.client']); assert.deepEqual(c.dev, ['pip']);
@@ -172,8 +174,8 @@ test('Windows : lecture des lecteurs', () => {
 test('Windows : emplacements à nettoyer', (t) => {
   const d = box(t);
   put(d, 'AppData/Local/Google/Chrome/User Data/Default/Cache/x', 'xx'); put(d, 'AppData/Local/Google/Chrome/User Data/Default/History', 'xx');
-  put(d, 'AppData/Local/Temp/neuf', 'xx'); fs.utimesSync(put(d, 'AppData/Local/Temp/vieux', 'xx'), 1e9, 1e9); put(d, 'Downloads/setup.exe', 'xx');
-  const c = Object.fromEntries(scanCleanup(d, () => {}, Date.now(), 'win32').map((x) => [x.id, x.items.map((i) => i.name)]));
+  fs.utimesSync(put(d, 'AppData/Local/Temp/neuf', 'xx'), LATER / 1000, LATER / 1000); fs.utimesSync(put(d, 'AppData/Local/Temp/vieux', 'xx'), 1e9, 1e9); put(d, 'Downloads/setup.exe', 'xx');
+  const c = Object.fromEntries(scanCleanup(d, () => {}, LATER, 'win32').map((x) => [x.id, x.items.map((i) => i.name)]));
   assert.deepEqual(c.caches, ['Chrome, Default']); assert.deepEqual(c.logs, ['vieux']);
   if (process.platform === 'win32') assert.deepEqual(c.installers, ['setup.exe']);
 });
@@ -194,4 +196,111 @@ test('place occupée : petits fichiers NTFS et fichiers en ligne', () => {
   assert.equal(diskSize({ blocks: 0, size: 300 }, 'win32'), 300);
   assert.equal(diskSize({ blocks: 0, size: 5e6 }, 'win32'), 0);
   assert.equal(diskSize({ blocks: 8, size: 300 }, 'darwin'), 4096);
+});
+
+// ---- Défauts trouvés à la relecture de la 1.2.0 ----
+const jeter = (s) => { const l = []; return { l, trash: async (p) => { l.push(p); fs.mkdirSync(path.join(s, 'BIN'), { recursive: true }); fs.cpSync(p, path.join(s, 'BIN', crypto.randomUUID()), { recursive: true, verbatimSymlinks: true }); fs.rmSync(p, { recursive: true }); } }; };
+const DB = 'P.photoslibrary/Photos.sqlite';
+const libs = (t) => { const s = box(t); const d = other(t); put(s, DB, 'NEUF'); put(s, 'P.photoslibrary/o/neuf.jpg', 'n'); put(d, DB, 'VIEUX'); put(d, 'P.photoslibrary/o/vieux.jpg', 'v'); return [s, d, path.join(s, 'P.photoslibrary')]; };
+
+test('paquet du même nom : gardé à part, ignoré ou remplacé, jamais mélangé', second, async (t) => {
+  for (const conflict of ['rename', 'skip', 'replace']) {
+    const [s, d, src] = libs(t); const b = jeter(s);
+    const r = await new Transfer({ sources: [src], dest: d, move: true, conflict }, b).run();
+    assert.deepEqual(r.errors, []); assert.deepEqual(leftovers(d), []);
+    assert.equal(read(path.join(d, DB)), conflict === 'replace' ? 'NEUF' : 'VIEUX');
+    assert.equal(fs.existsSync(path.join(d, 'P.photoslibrary/o/neuf.jpg')), conflict === 'replace');
+    assert.equal(fs.existsSync(path.join(d, 'P.photoslibrary/o/vieux.jpg')), conflict !== 'replace');
+    if (conflict === 'rename') assert.deepEqual(names(path.join(d, 'P 2.photoslibrary')), ['Photos.sqlite', 'o']);
+    assert.equal(fs.existsSync(src), conflict === 'skip');
+  }
+});
+
+test('paquet : remplacement incomplet ou annulé, l’ancien reste', second, async (t) => {
+  for (const mode of ['échec', 'annulation']) {
+    const [, d, src] = libs(t);
+    const x = new Transfer({ sources: [src], dest: d, move: true, conflict: 'replace' }, { trash: async () => assert.fail('ne doit rien jeter') });
+    const copy = x.copy.bind(x);
+    x.copy = async (e, tmp) => { if (e.rel.endsWith('neuf.jpg')) { if (mode === 'annulation') x.cancel(); else throw Object.assign(new Error(), { code: 'EIO' }); } return copy(e, tmp); };
+    const r = await x.run();
+    assert.equal(r.cancelled, mode === 'annulation'); if (mode === 'échec') assert.ok(r.errors.length);
+    assert.equal(r.copied, 0); assert.equal(read(path.join(d, DB)), 'VIEUX'); assert.deepEqual(leftovers(d), []); assert.ok(fs.existsSync(src));
+  }
+});
+
+test('paquet : une copie interrompue est complétée', second, async (t) => {
+  const s = box(t); const d = other(t); put(s, DB, 'NEUF'); put(s, 'P.photoslibrary/o/a.jpg', 'a'); put(d, DB, 'NEUF');
+  const r = await new Transfer({ sources: [path.join(s, 'P.photoslibrary')], dest: d, move: true }, jeter(s)).run();
+  assert.deepEqual([r.errors, r.skipped, r.copied, r.movedItems], [[], 1, 1, 1]); assert.deepEqual(names(d), ['P.photoslibrary']);
+});
+
+test('remplacer : deux sources du même nom arrivent toutes les deux', second, async (t) => {
+  for (const same of [false, true]) {
+    const s = box(t); const d = other(t); const a = put(s, 'a/photo.jpg', 'AAA'); const b = put(s, 'b/photo.jpg', 'BBBB'); put(d, 'photo.jpg', same ? 'AAA' : 'ancien');
+    const r = await new Transfer({ sources: [a, b], dest: d, move: true, conflict: 'replace' }, jeter(s)).run();
+    assert.deepEqual(r.errors, []); assert.equal(read(path.join(d, 'photo.jpg')), 'AAA'); assert.equal(read(path.join(d, 'photo 2.jpg')), 'BBBB');
+  }
+});
+
+test('un lien vers l’original n’est pas une copie', { skip: WIN || second.skip }, async (t) => {
+  const s = box(t); const d = other(t); put(s, 'Docs/sous/x.txt', 'unique');
+  const never = { trash: async () => assert.fail('ne doit rien jeter') };
+  fs.symlinkSync(path.join(s, 'Docs'), path.join(d, 'Docs'));
+  let r = await new Transfer({ sources: [path.join(s, 'Docs')], dest: d, move: true }, never).run();
+  assert.match(r.errors[0].reason, /original/); assert.equal(read(path.join(s, 'Docs/sous/x.txt')), 'unique');
+  fs.rmSync(path.join(d, 'Docs')); fs.mkdirSync(path.join(d, 'Docs')); fs.symlinkSync(path.join(s, 'Docs/sous'), path.join(d, 'Docs/sous'));
+  r = await new Transfer({ sources: [path.join(s, 'Docs')], dest: d, move: true }, never).run();
+  assert.match(r.errors[0].reason, /original/); assert.ok(fs.existsSync(path.join(s, 'Docs/sous/x.txt')));
+});
+
+test('reprise : seule la place manquante est exigée', second, async (t) => {
+  const s = box(t); const d = other(t); for (const n of ['a', 'b', 'c']) put(s, 'D/' + n, crypto.randomBytes(1000));
+  fs.mkdirSync(path.join(d, 'D')); fs.copyFileSync(path.join(s, 'D/a'), path.join(d, 'D/a')); fs.copyFileSync(path.join(s, 'D/b'), path.join(d, 'D/b'));
+  const real = fs.promises.statfs; t.after(() => { fs.promises.statfs = real; });
+  fs.promises.statfs = async () => ({ bavail: 1500, bsize: 1 });
+  const r = await new Transfer({ sources: [path.join(s, 'D')], dest: d }, {}).run();
+  assert.deepEqual([r.errors, r.skipped, r.copied], [[], 2, 1]);
+  fs.promises.statfs = async () => ({ bavail: 500, bsize: 1 });
+  fs.rmSync(path.join(d, 'D/c'));
+  assert.match((await new Transfer({ sources: [path.join(s, 'D')], dest: d }, {}).run()).errors[0].reason, /insuffisant/);
+});
+
+test('fichiers verrouillés dans le Finder : copiés sans résidu', { skip: process.platform !== 'darwin' || second.skip }, async (t) => {
+  const { execFileSync } = require('child_process');
+  const s = box(t); const d = other(t); const l = [put(s, 'petit', crypto.randomBytes(1000)), put(s, 'gros', crypto.randomBytes(9e6))];
+  execFileSync('chflags', ['uchg', ...l]);
+  try { assert.deepEqual((await new Transfer({ sources: l, dest: d }, {}).run()).errors, []); } finally { execFileSync('chflags', ['nouchg', ...l]); }
+  assert.deepEqual(names(d), ['gros', 'petit']);
+});
+
+test('déplacement : écriture non confirmée, original gardé', second, async (t) => {
+  const s = box(t); const d = other(t); const src = put(s, 'f', 'x');
+  const x = new Transfer({ sources: [src], dest: d, move: true }, { trash: async () => assert.fail('ne doit rien jeter') });
+  x.flush = async () => { throw Object.assign(new Error(), { code: 'EIO' }); };
+  assert.match((await x.run()).errors[0].reason, /original conservé/); assert.ok(fs.existsSync(src));
+});
+
+test('nettoyage : un vieux dossier au contenu récent, ou un vieux fichier arrivé hier, n’est pas proposé', (t) => {
+  const d = box(t); const cat = (now, os, id) => scanCleanup(d, () => {}, now, os).find((c) => c.id === id).items.map((i) => i.name);
+  const deep = put(d, 'Downloads/Projet/src/x', 'x'); fs.utimesSync(path.join(d, 'Downloads/Projet'), 1e9, 1e9); fs.utimesSync(put(d, 'Downloads/recu.pdf', 'x'), 1e9, 1e9);
+  const temp = put(d, 'AppData/Local/Temp/app/session', 'x');
+  assert.deepEqual(cat(Date.now(), 'darwin', 'downloads'), []);
+  for (const f of [deep, temp]) fs.utimesSync(f, LATER / 1000, LATER / 1000);
+  assert.deepEqual(cat(LATER, 'darwin', 'downloads'), ['recu.pdf']); assert.deepEqual(cat(LATER, 'win32', 'logs'), []);
+});
+
+test('doublons : l’intérieur d’un paquet n’est jamais analysé', (t) => {
+  const d = box(t); for (const p of ['P.photoslibrary/a/1', 'P.photoslibrary/b/1', 'R.scriv/a/1', 'R.scriv/b/1']) put(d, p, 'pareil');
+  assert.equal(findDuplicates({ roots: [d], home: '/nope' }).groups.length, 0);
+  for (const r of ['P.photoslibrary', 'P.photoslibrary/a']) assert.throws(() => findDuplicates({ roots: [path.join(d, r)], home: '/nope' }), /forme un tout/);
+});
+
+test('doublons : « garder un dossier précis » garde toutes ses copies', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../src/ui/views/duplicates.js'), 'utf8');
+  const fn = src.slice(src.indexOf('function choose('), src.indexOf('function auto('));
+  const S = { picked: new Set() };
+  const choose = new Function('S', 'under', 'depth', fn + ';return choose')(S, (p, dir) => p.startsWith(dir + '/'), (p) => p.split('/').length);
+  const g = { files: ['/G/1/a', '/G/2/a', '/X/a'].map((p, i) => ({ path: p, mtime: i })) };
+  choose(g, 'dir', '/G'); assert.deepEqual([...S.picked], ['/X/a']);
+  choose(g, 'new'); assert.deepEqual([...S.picked], ['/G/1/a', '/G/2/a']);
 });

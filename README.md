@@ -45,7 +45,8 @@ La [notice](docs/Notice-LimeDisk.pdf) explique quoi faire, pas à pas.
 
 - Les fichiers vont à la corbeille. Seule l'action « Vider la corbeille » est définitive, et elle demande confirmation.
 - Les doublons sont comparés sur leur contenu entier (SHA-256), jamais sur leur nom. Un groupe garde toujours un exemplaire, contrôlé de nouveau juste avant chaque suppression.
-- En déplacement, l'original ne part à la corbeille que si tout l'élément a été copié et vérifié.
+- En déplacement, l'original ne part à la corbeille que si tout l'élément a été copié et vérifié, et si le disque a confirmé l'écriture.
+- Une photothèque, une app ou un projet est transféré comme un tout, jamais mélangé à un autre du même nom.
 - La recherche de doublons laisse de côté les dossiers du système, les applications, les photothèques, les jeux installés et les fichiers iCloud ou OneDrive non téléchargés.
 - L'app bloque ses propres connexions réseau.
 
@@ -53,6 +54,8 @@ La [notice](docs/Notice-LimeDisk.pdf) explique quoi faire, pas à pas.
 
 - Sur un disque APFS, deux doublons peuvent déjà partager la même place : le gain réel est alors inférieur au gain affiché.
 - Les tags et attributs du Finder sont conservés sur les fichiers, pas sur les dossiers. Sous Windows, les droits d'accès particuliers ne sont pas copiés.
+- La relecture d'une copie peut passer par la mémoire de l'ordinateur plutôt que par le disque. Éjecte toujours un disque externe avant de le débrancher.
+- Le verrou du Finder n'est pas conservé sur les copies.
 - Un transfert télécharge les fichiers iCloud ou OneDrive qu'il rencontre.
 
 ## Développement

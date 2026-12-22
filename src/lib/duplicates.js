@@ -8,6 +8,14 @@ const { protectedDirs, norm, SKIP_NAMES, SKIP_EXT, fileId, extOf, kindOf, isPack
 const EDGE = 64 * 1024;
 const CHUNK = 4 * 1024 * 1024;
 
+/** Le paquet (photothèque, projet…) que désigne ce dossier ou qui le contient. */
+function packageOf(root) {
+  const found = (p) => p.split(path.sep).find((s) => isPackage(s));
+  let real = root;
+  try { real = fs.realpathSync(root); } catch { /* illisible : le parcours le signalera */ }
+  return found(path.resolve(root)) || found(real);
+}
+
 function hashEdges(file, size) {
   const fd = fs.openSync(file, 'r');
   try {
@@ -33,6 +41,8 @@ function hashFull(file, buf, onBytes) {
  * Seul un contenu intégralement identique donne un doublon.
  */
 function findDuplicates({ roots, minSize = 1, hidden = false, home = os.homedir(), mounts = [] }, emit = () => {}) {
+  // Les fichiers d'un paquet dépendent les uns des autres : en retirer un l'abîmerait.
+  for (const r of roots) { const k = packageOf(r); if (k) throw new Error(`« ${k} » forme un tout : y supprimer des doublons l’abîmerait. Retire-le de la sélection.`); }
   const p = { phase: 'walk', files: 0, bytes: 0, candidates: 0, checked: 0, readBytes: 0, toRead: 0, groups: 0, reclaimable: 0, current: '' };
   const tick = throttle(() => emit({ ...p }));
   const skipped = { denied: 0, cloud: 0, changed: 0 };

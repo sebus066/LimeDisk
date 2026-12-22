@@ -18,7 +18,7 @@ export function center() { const n = total(); return S.step === 'setup' && S.ite
 export function action() {
   if (S.step === 'run') return null;
   if (S.step === 'done') return { label: good() ? 'Nouveau transfert' : 'Reprendre', run: () => { S.step = 'setup'; redraw(); } };
-  return { label: S.move ? 'Déplacer' : 'Copier', disabled: !ready() || !S.dest || total() > (volumeOf(S.dest)?.free ?? Infinity), run: start };
+  return { label: S.move ? 'Déplacer' : 'Copier', disabled: !ready() || !S.dest, run: start };
 }
 const total = () => S.items.reduce((n, i) => n + (i.bytes || 0), 0);
 const ready = () => S.items.length > 0 && S.items.every((i) => i.bytes != null);
@@ -68,7 +68,7 @@ function setup(el) {
     h('div', { class: 'xfer fill' }, from, to),
     h('div', { class: 'settings' }, h('label', { class: 'row' }, h('span', { class: 'dim' }, 'Si le nom existe déjà'), select([['rename', 'Garder les deux'], ['skip', 'Ignorer'], ['replace', 'Remplacer, l’ancien à la corbeille']], S.conflict, (v) => { S.conflict = v; }, 'Conflits')),
       !S.move && h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: S.verify, onchange: (e) => { S.verify = e.target.checked; } }), 'Relire et comparer chaque copie')),
-    h('div', { class: 'status' + (short ? ' warn' : '') }, short ? `Il manque ${size(sum - vol.free)} sur la destination.` : !S.items.length ? 'Ajoute ce que tu veux transférer.' : !S.dest ? 'Choisis une destination.' : vol ? `Il restera ${size(vol.free - sum)} sur la destination.` : ''));
+    h('div', { class: 'status' + (short ? ' warn' : '') }, short ? `Il manque ${size(sum - vol.free)} sur la destination, sauf si une partie y est déjà.` : !S.items.length ? 'Ajoute ce que tu veux transférer.' : !S.dest ? 'Choisis une destination.' : vol ? `Il restera ${size(vol.free - sum)} sur la destination.` : ''));
 }
 const volumeOf = (p) => ctx.state.volumes.filter((v) => p === v.path || under(p, v.path)).sort((a, b) => b.path.length - a.path.length)[0];
 async function addDest([p]) {

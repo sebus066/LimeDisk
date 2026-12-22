@@ -5,7 +5,9 @@ const path = require('path');
 
 const PACKAGE_EXT = new Set(['.app', '.photoslibrary', '.photolibrary', '.musiclibrary', '.tvlibrary', '.imovielibrary',
   '.fcpbundle', '.logicx', '.band', '.bundle', '.framework', '.plugin', '.kext', '.xcodeproj', '.xcworkspace',
-  '.xcarchive', '.sparsebundle', '.pkg', '.rtfd', '.lrdata', '.lrlibrary', '.aplibrary', '.backupbundle']);
+  '.xcarchive', '.sparsebundle', '.pkg', '.rtfd', '.lrdata', '.lrlibrary', '.aplibrary', '.backupbundle',
+  '.migratedphotolibrary', '.theater', '.lrcat-data', '.cocatalog', '.scriv', '.pages', '.numbers', '.key', '.textbundle', '.graffle', '.oo3', '.mindnode',
+  '.dtbase2', '.dtsparse', '.playground', '.dsym', '.component', '.vst', '.vst3', '.saver', '.prefpane', '.vmwarevm', '.pvm', '.utm']);
 
 const SYSTEM_DIRS = ['/System', '/Volumes', '/Library', '/private', '/usr', '/bin', '/sbin', '/dev', '/cores', '/opt',
   '/etc', '/var', '/tmp', '/Network', '/net', '/home', '/proc', '/sys', '/run', '/boot', '/lib', '/lib64'];

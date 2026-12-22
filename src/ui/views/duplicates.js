@@ -66,7 +66,7 @@ export async function start(c) {
     const r = await api.dupStart({ roots: S.roots, minSize: S.min, hidden: S.hidden });
     if (r.cancelled) { S.step = 'setup'; return redraw(); }
     Object.assign(S, { result: r, step: 'results', picked: new Set(), kind: 'all', q: '', current: r.groups[0]?.id });
-  } catch (e) { S.step = 'setup'; toast('L’analyse a échoué : ' + errorText(e)); }
+  } catch (e) { S.step = 'setup'; toast(errorText(e)); }
   redraw();
 }
 
@@ -168,11 +168,11 @@ function choose(g, rule, dir) {
   g.files.forEach((f) => S.picked.delete(f.path));
   if (!rule) return;
   let keep;
-  if (rule === 'dir') { const l = g.files.filter((f) => under(f.path, dir)); if (!l.length) return; keep = l[0]; } else {
+  if (rule === 'dir') { keep = g.files.filter((f) => under(f.path, dir)); if (!keep.length) return; } else {
     const by = { new: (a, b) => b.mtime - a.mtime || a.path.length - b.path.length, old: (a, b) => a.mtime - b.mtime || a.path.length - b.path.length, short: (a, b) => depth(a.path) - depth(b.path) || a.path.length - b.path.length }[rule];
-    keep = [...g.files].sort(by)[0];
+    keep = [[...g.files].sort(by)[0]];
   }
-  g.files.forEach((f) => { if (f !== keep) S.picked.add(f.path); });
+  g.files.forEach((f) => { if (!keep.includes(f)) S.picked.add(f.path); });
 }
 function auto(anchor) {
   const all = (rule, dir) => { const l = visible(); l.forEach((g) => choose(g, rule, dir)); update(); toast(`Sélection appliquée à ${count(l.length, 'groupe')}. Rien n’est encore supprimé.`); };
