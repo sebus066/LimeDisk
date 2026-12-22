@@ -100,8 +100,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: 'app-*', path: sortie, merge-multiple: true }
       - name: Publication
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
           cp docs/Notice-LimeDisk.pdf sortie/
           cd sortie && sha256sum * > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" * --verify-tag --title "LimeDisk ${GITHUB_REF_NAME#v}" --notes-file ../docs/source/version.md
+          # La release peut déjà exister, créée à la main depuis la page GitHub.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "LimeDisk ${GITHUB_REF_NAME#v}" --notes ""
+          gh release upload "$GITHUB_REF_NAME" * --clobber
+          gh release edit "$GITHUB_REF_NAME" --title "LimeDisk ${GITHUB_REF_NAME#v}" --notes-file ../docs/source/version.md
