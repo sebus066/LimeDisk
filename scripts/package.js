@@ -49,7 +49,13 @@ async function apple() {
       const stage = fs.mkdtempSync(path.join(out, 'dmg-'));
       run('ditto', [app, path.join(stage, 'LimeDisk.app')]);
       fs.symlinkSync('/Applications', path.join(stage, 'Applications'));
-      run('hdiutil', ['create', '-volname', 'LimeDisk', '-srcfolder', stage, '-ov', '-format', 'UDZO', name + '.dmg']);
+      // hdiutil répond parfois « Resource busy » sans raison durable, surtout sur les machines de GitHub.
+      for (let i = 1; ; i++) {
+        try { run('hdiutil', ['create', '-volname', 'LimeDisk', '-srcfolder', stage, '-ov', '-format', 'UDZO', name + '.dmg']); break; } catch (e) {
+          if (i === 5) throw e;
+          await new Promise((ok) => setTimeout(ok, i * 3000));
+        }
+      }
       fs.rmSync(stage, { recursive: true, force: true });
     } else run('zip', ['-qry', name + '.zip', 'LimeDisk.app'], { cwd: d });
     console.log(name + '.zip');

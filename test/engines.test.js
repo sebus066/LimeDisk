@@ -73,7 +73,7 @@ test('nettoyage : seulement les emplacements prévus', (t) => {
   const d = box(t);
   const mac = (x) => scanCleanup(x, () => {}, LATER, 'darwin');
   put(d, 'Library/Caches/com.spotify.client/x', 'xx'); put(d, 'Library/Caches/com.apple.Safari/x', 'xx'); put(d, 'Library/Caches/pip/x', 'xx');
-  put(d, 'Downloads/App.dmg', 'xx'); fs.utimesSync(put(d, 'Downloads/recent.txt', 'xx'), LATER / 1000, LATER / 1000);
+  fs.utimesSync(put(d, 'Downloads/App.dmg', 'xx'), LATER / 1000, LATER / 1000); fs.utimesSync(put(d, 'Downloads/recent.txt', 'xx'), LATER / 1000, LATER / 1000);
   const old = put(d, 'Downloads/vieux.txt', 'xx'); fs.utimesSync(old, 1e9, 1e9);
   const c = Object.fromEntries(mac(d).map((x) => [x.id, x.items.map((i) => i.name)]));
   assert.deepEqual(c.caches, ['com.spotify.client']); assert.deepEqual(c.dev, ['pip']);
