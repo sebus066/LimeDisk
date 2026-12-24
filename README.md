@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sebus066/logiciel-mac-nettoyage-disque-et-doublons/releases/latest"><b>Télécharger</b></a>
+  <a href="https://github.com/sebus066/LimeDisk/releases/latest"><b>Télécharger</b></a>
   &nbsp;·&nbsp; <a href="docs/Notice-LimeDisk.pdf"><b>Notice PDF</b></a>
   &nbsp;·&nbsp; <a href="#protections">Protections</a>
   &nbsp;·&nbsp; <a href="#développement">Développement</a>
@@ -29,7 +29,7 @@ LimeDisk libère de la place et déplace des fichiers d'un disque à l'autre, su
 
 ## Télécharger
 
-Tous les fichiers sont sur la page [Releases](https://github.com/sebus066/logiciel-mac-nettoyage-disque-et-doublons/releases/latest).
+Tous les fichiers sont sur la page [Releases](https://github.com/sebus066/LimeDisk/releases/latest).
 
 | Système | Fichier |
 |---|---|
